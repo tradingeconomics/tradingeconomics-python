@@ -152,7 +152,6 @@ def getEurostatData(
 
     getEurostatData(lists='countries',output_type='df')
     """
-    fn.setup_ssl_context()
 
     linkAPI = ""
     if (

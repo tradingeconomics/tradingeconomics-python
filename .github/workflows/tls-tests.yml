@@ -1,0 +1,41 @@
+name: TLS Verification Tests
+
+# Checks that the package always verifies TLS certificates. These tests need no
+# API key: they use a local HTTPS server with a self-signed certificate.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tls:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.10", "3.12", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r tradingeconomics/requirements.txt
+
+      - name: Show OpenSSL versions
+        run: |
+          openssl version
+          python -c "import ssl; print(ssl.OPENSSL_VERSION)"
+
+      - name: Run TLS verification tests
+        run: python -m unittest discover -s tests/security -v

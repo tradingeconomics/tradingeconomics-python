@@ -96,7 +96,6 @@ def getForecastData(country=None, indicator=None, output_type=None):
 
     getForecastData(country = ['United States', 'India'], indicator = ['Imports','Exports'])
     """
-    fn.setup_ssl_context()
 
     if country == None and indicator == None:
         raise ValueError(

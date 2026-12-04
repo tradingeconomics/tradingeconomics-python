@@ -95,7 +95,6 @@ def getIndicatorData(country=None, indicators=None, calendar=None, output_type=N
     getIndicatorData(country = ['United States', 'Portugal'], indicators = ['Imports','Exports'])
     getIndicatorData(country = ['United States', 'Portugal'], indicators = ['Imports','Exports'], calendar = 1)
     """
-    fn.setup_ssl_context()
 
     if country is not None and indicators is not None:
         return "Error: You can not use both country and indicators parameters at the same time."
@@ -142,7 +141,6 @@ def getRatings(country=None, rating=None, output_type="df"):
     getRatings(country = 'United States', rating = None, output_type = 'df')
     getRatings(country = ['United States', 'Portugal'], rating = None, output_type = 'df')
     """
-    fn.setup_ssl_context()
 
     if country == None:
         linkAPI = "/ratings"
@@ -173,7 +171,6 @@ def getCreditRatingsUpdates(output_type=None):
         getCreditRatingsUpdates()
         getCreditRatingsUpdates(output_type='df')
     """
-    fn.setup_ssl_context()
 
     # Base endpoint for credit rating updates
     linkAPI = "/credit-ratings/updates"
@@ -444,7 +441,6 @@ def getAllCountries(output_type=None):
     getAllCountries()
     getAllCountries(output_type='df')
     """
-    fn.setup_ssl_context()
 
     linkAPI = "/country/"
 
@@ -468,7 +464,6 @@ def getIndicatorChanges(start_date=None, output_type=None):
     getIndicatorChanges()
     getIndicatorChanges(start_date='2024-10-01', output_type='df')
     """
-    fn.setup_ssl_context()
 
     linkAPI = "/changes"
 

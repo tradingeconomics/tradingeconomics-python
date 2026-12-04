@@ -43,7 +43,6 @@ def getIpo(
     getIpo()
 
     """
-    fn.setup_ssl_context()
 
     linkAPI = "/ipo"
 

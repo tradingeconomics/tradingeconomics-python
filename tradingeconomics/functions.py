@@ -7,6 +7,7 @@ import json
 import pandas as pd
 import time
 import ssl
+import warnings
 
 PY3 = sys.version_info[0] == 3
 
@@ -43,17 +44,18 @@ class WebRequestError(ValueError):
 
 def setup_ssl_context():
     """
-    Configure SSL context to use unverified HTTPS connections.
-    This is needed for compatibility with some API endpoints.
-    Call this once at the start of functions that make HTTPS requests.
+    Deprecated: does nothing and will be removed in a future release.
+
+    Earlier versions replaced Python's process-wide default HTTPS context with
+    an unverified one, which disabled TLS certificate validation for the whole
+    application. The SDK now relies on Python's default, verified context.
     """
-    try:
-        _create_unverified_https_context = ssl._create_unverified_context
-    except AttributeError:
-        # Python doesn't support this, skip
-        pass
-    else:
-        ssl._create_default_https_context = _create_unverified_https_context
+    warnings.warn(
+        "tradingeconomics.functions.setup_ssl_context() is deprecated and no "
+        "longer has any effect. TLS certificates are always verified.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
 
 
 def credCheck(credentials):
@@ -286,6 +288,20 @@ def dataRequest(api_request, output_type):
             raise WebRequestError(f"HTTP error {error_code}: {error_message}")
 
     except URLError as e:
+        if isinstance(e.reason, ssl.SSLCertVerificationError):
+            # The server's TLS certificate could not be verified. Never retry
+            # without verification: the request carries the API key.
+            # Report only the host: some request URLs carry the API key.
+            from urllib.parse import urlsplit
+
+            host = urlsplit(api_request).hostname
+            raise WebRequestError(
+                f"TLS certificate verification failed for {host}. "
+                f"The request was not sent. If you are behind a proxy that "
+                f"inspects HTTPS traffic, or your Python installation has no CA "
+                f"certificates, see the 'SSL certificate errors' section of the "
+                f"README. Details: {str(e.reason)}"
+            )
         # Handle network-level errors (DNS, connection timeout, etc.)
         raise WebRequestError(
             f"Network error: Unable to connect to Trading Economics API. "

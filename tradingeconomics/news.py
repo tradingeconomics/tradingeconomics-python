@@ -253,8 +253,6 @@ def getArticles(
 
     """
 
-    fn.setup_ssl_context()
-
     if country != None and indicator != None:
         linkAPI = checkArticleLink(country, indicator)
     elif country != None and indicator == None:
@@ -329,7 +327,6 @@ def getArticleId(id=None, output_type=None):
 
     """
     linkAPI = ""
-    fn.setup_ssl_context()
     if type(id) != None:
         linkAPI = checkArticleId(id)
 

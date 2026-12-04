@@ -81,8 +81,6 @@ def getEarnings(
     getEarnings(country = 'united states')
     """
 
-    fn.setup_ssl_context()
-
     linkAPI = "/earnings-revenues"
     # Symbols must NOT be URL-encoded; TE API expects literal format like "msft:us"
     if symbols:
@@ -112,7 +110,6 @@ def getEarnings(
 
 
 def getEarningsType(type=None, output_type=None):
-    fn.setup_ssl_context()
 
     linkAPI = "/earnings?type="
     if type:
