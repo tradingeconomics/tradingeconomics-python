@@ -117,7 +117,6 @@ def getFedRStates(county=None, output_type=None):
     getFedRStates(county = 'arkansas', output_type = None)
     """
     name = ""
-    fn.setup_ssl_context()
 
     linkAPI = "/fred/states"
 
@@ -187,8 +186,6 @@ def getFedRSnaps(
 
     """
 
-    fn.setup_ssl_context()
-
     linkAPI = "/fred/snapshot/"
 
     if symbol != None:
@@ -234,8 +231,6 @@ def getFedRCountyOld(state=None, county=None, output_type=None):
 
     """
 
-    fn.setup_ssl_context()
-
     linkAPI = "/fred/snapshot/county/Pike%20County,%20AR"
 
     return fn.dataRequest(api_request=linkAPI, output_type=output_type)
@@ -267,8 +262,6 @@ def getFedRCounty(state=None, county=None, output_type=None):
     getFedRCounty(county='Pike County, AR',output_type = None)
 
     """
-
-    fn.setup_ssl_context()
 
     # d is a dictionary used for create the api url
     d = {

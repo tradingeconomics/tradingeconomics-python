@@ -55,7 +55,8 @@ def start_socket(on_message_client, *args):
     )
 
     ws.on_open = on_open
-    ws.run_forever(sslopt={"cert_reqs": ssl.CERT_NONE})
+    # Always verify the server certificate: the URL carries the API key.
+    ws.run_forever(sslopt={"cert_reqs": ssl.CERT_REQUIRED, "check_hostname": True})
     ws.close()
 
 

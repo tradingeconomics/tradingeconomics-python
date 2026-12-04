@@ -77,7 +77,6 @@ def fetchMarkets(symbol=None, initDate=None, endDate=None, output_type=None):
     fetchMarkets(symbol = 'indu:ind', initDate = '2017-01-01', endDate = '2017-06-15', output_type='raw')
     fetchMarkets(symbol = ['aapl:us', 'indu:ind'], initDate = '2017-01-01', endDate = '2017-06-15')
     """
-    fn.setup_ssl_context()
 
     linkAPI = "/markets/historical/"
 

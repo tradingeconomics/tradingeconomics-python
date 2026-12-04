@@ -83,6 +83,24 @@ docker run -it --name te-python tradingeconomics-python:latest
 ```
 #
 
+## SSL certificate errors
+
+The package always verifies the TLS certificate of the Trading Economics API, because every request carries your API key. If you see `TLS certificate verification failed` or `CERTIFICATE_VERIFY_FAILED`, your Python installation cannot verify the certificate. Fix the trust store; do not disable verification.
+
+- **macOS, Python from python.org:** run `Install Certificates.command` in your `/Applications/Python 3.x/` folder.
+- **Linux containers:** install your distribution's CA package, for example `apt-get install ca-certificates`.
+- **Company network that inspects HTTPS traffic:** your company's root certificate must be trusted by Python. Either:
+  - use your operating system's trust store (Python 3.10+):
+    ```python
+    import truststore  # pip install truststore
+    truststore.inject_into_ssl()
+
+    import tradingeconomics as te
+    ```
+  - or set `SSL_CERT_FILE` (and `WEBSOCKET_CLIENT_CA_BUNDLE` for streaming) to a PEM file that contains the public CA certificates plus your company's root certificate. Ask your IT team for the root certificate.
+- **Python 3.13 or later, error mentions `Basic Constraints of CA cert not marked critical` or `Missing Authority Key Identifier`:** Python 3.13 applies stricter certificate checks, and some company root certificates do not meet them even when trusted. Use `truststore` as shown above, or ask your IT team to reissue the root certificate.
+#
+
 ## Documentation
 
 https://docs.tradingeconomics.com

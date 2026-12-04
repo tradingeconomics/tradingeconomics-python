@@ -69,8 +69,6 @@ def getHistorical(symbol=None, initDate=None, endDate=None, output_type=None, *a
     """
     linkAPI = "/"
 
-    fn.setup_ssl_context()
-
     if symbol[-10:] == ":worldbank":  # type: ignore
         linkAPI += "worldBank/historical?" + "s=" + quote(symbol[:-10], safe=":")  # type: ignore
 

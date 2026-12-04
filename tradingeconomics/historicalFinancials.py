@@ -65,7 +65,6 @@ def getFinancialsHistorical(
     getFinancialsHistorical(symbol=['aapl:us', 'tsla:us'], category=['assets', 'debt'], output_type='df')
 
     """
-    fn.setup_ssl_context()
 
     if symbol is not None and category is not None:
         if category.__contains__(" "):
