@@ -17,7 +17,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest (26.04) has no prebuilt Python 3.8/3.9; 24.04 still does.
+    runs-on: ubuntu-24.04
     env:
       TE_API_KEY: ${{ secrets.TRADINGECONOMICS_API_KEY }}
     strategy:
