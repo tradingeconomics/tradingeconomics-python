@@ -36,7 +36,7 @@ else:
     sys.exit(1) 
     
 
-te_url =  "ws://stream.tradingeconomics.com/"
+te_url =  "wss://stream.tradingeconomics.com/"
 
 
 reconnect_timeout = 60

@@ -118,6 +118,49 @@ def decompressLimited(data, encoding, limit=None):
     return b"".join(out)
 
 
+_TRUSTED_DOMAIN = "tradingeconomics.com"
+_LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "::1")
+_warned_hosts = set()
+
+
+def checkKeyDestination(url, secure_scheme, insecure_scheme):
+    """
+    Check a URL before a request that carries the API key is sent to it.
+
+    The key may only travel encrypted (https / wss). Unencrypted http / ws is
+    allowed only to this machine (localhost), for local test servers. A host
+    outside tradingeconomics.com gets a one-time warning, since it receives
+    the key; it is not blocked, as a proxy or staging server can be legitimate.
+
+    Raises WebRequestError if the URL would send the key unencrypted.
+    """
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(url)
+    scheme = parts.scheme.lower()
+    host = (parts.hostname or "").lower()
+    is_loopback = host in _LOOPBACK_HOSTS
+
+    if scheme != secure_scheme and not (scheme == insecure_scheme and is_loopback):
+        raise WebRequestError(
+            f"Refusing to connect to {scheme}://{host}: the API key is only sent "
+            f"over {secure_scheme}://. Check the TE_API_BASE_URL / TE_STREAM_URL "
+            f"environment variables or the URL you passed."
+        )
+
+    trusted = host == _TRUSTED_DOMAIN or host.endswith("." + _TRUSTED_DOMAIN)
+    if not trusted and not is_loopback and host not in _warned_hosts:
+        _warned_hosts.add(host)
+        warnings.warn(
+            f"Sending Trading Economics requests, including your API key, to "
+            f"{host}, which is not a tradingeconomics.com server. Check the "
+            f"TE_API_BASE_URL / TE_STREAM_URL environment variables if this is "
+            f"unexpected.",
+            UserWarning,
+            stacklevel=3,
+        )
+
+
 def credCheck(credentials):
     # pattern = re.compile("^:$")
     # if not(pattern.match(credentials)):
@@ -260,6 +303,8 @@ def dataRequest(api_request, output_type):
         if not api_request.startswith("/"):
             api_request = "/" + api_request
         api_request = glob.API_BASE_URL + api_request
+
+    checkKeyDestination(api_request, "https", "http")
 
     # Build HTTP request and add authentication header if available
     request = Request(api_request)
