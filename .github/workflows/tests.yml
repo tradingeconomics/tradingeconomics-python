@@ -19,8 +19,8 @@ jobs:
   test:
     # ubuntu-latest (26.04) has no prebuilt Python 3.8/3.9; 24.04 still does.
     runs-on: ubuntu-24.04
-    env:
-      TE_API_KEY: ${{ secrets.TRADINGECONOMICS_API_KEY }}
+    # The API key is not set for the whole job: only the step that needs it
+    # gets it, so installing packages and the unit tests never see it.
     strategy:
       fail-fast: false
       matrix:
@@ -50,18 +50,25 @@ jobs:
           python -m pip install --upgrade pip
           pip install pandas==${{ matrix.pandas-version }}
           pip install -r tradingeconomics/requirements.txt
-          pip install pytest
+          pip install -r requirements-test.txt
 
       - name: Run unit tests
         run: python run_tests.py
 
-      - name: Run 10 essential integration tests
-        if: ${{ env.TE_API_KEY != '' }}
+      - name: Check whether an API key is configured
+        id: apikey
         env:
-          apikey: ${{ env.TE_API_KEY }}
+          TE_API_KEY: ${{ secrets.TRADINGECONOMICS_API_KEY }}
+        run: |
+          if [ -n "$TE_API_KEY" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Run 10 essential integration tests
+        if: ${{ steps.apikey.outputs.present == 'true' }}
+        env:
+          apikey: ${{ secrets.TRADINGECONOMICS_API_KEY }}
         run: |
           pytest \
-            tests/integration/calendar/test_calendar_basic.py::TestCalendarBasicEndpoints::test_get_calendar_no_parameters \
+            tests/integration/calendar/test_calendar_basic.py::TestGetCalendarData::test_no_params \
             tests/integration/indicators/test_indicators_basic.py::TestIndicatorData::test_indicator_by_country_single \
             tests/integration/indicators/test_indicators_basic.py::TestHistoricalData::test_historical_country_indicator \
             tests/integration/markets/test_markets_basic.py::TestMarketsBySymbol::test_markets_by_symbol_single \
@@ -74,7 +81,7 @@ jobs:
             --maxfail=1 --disable-warnings -q
 
       - name: Skip integration tests when API key is not configured
-        if: ${{ env.TE_API_KEY == '' }}
+        if: ${{ steps.apikey.outputs.present != 'true' }}
         run: |
           echo "Skipping integration tests because TRADINGECONOMICS_API_KEY is not set."
           echo "Please subscribe to a plan at https://tradingeconomics.com/api/pricing.aspx to get an API key."
