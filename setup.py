@@ -58,6 +58,7 @@ setup(
     ],
     install_requires=[
         "pandas>=2.0,<4",
+        "python-dateutil>=2.8.2",
         "websocket-client>=1.0",
     ],
 )
