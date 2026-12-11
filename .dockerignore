@@ -1,0 +1,16 @@
+# Keep local and secret files out of the Docker build.
+.git
+.github
+.venv
+venv
+build
+dist
+*.egg-info
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.env
+test.py
+SECURITY_REVIEW.md
+tests
+examples
