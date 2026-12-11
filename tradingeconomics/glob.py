@@ -21,7 +21,10 @@ def login(userkey=None):
         apikey = userkey
     if apikey != "":
         fn.credCheck(apikey)
-    return "Logged with " + apikey.split(":")[0]
+        # Never echo any part of the key: this text ends up in notebook
+        # output and logs.
+        return "Logged in"
+    return "Logged in without an API key"
 
 
 _event = []
