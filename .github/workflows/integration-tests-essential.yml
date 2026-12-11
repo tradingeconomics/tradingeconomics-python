@@ -19,14 +19,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r tradingeconomics/requirements.txt
-          pip install pytest
+          pip install -r requirements-test.txt
 
       - name: Run 10 essential integration tests
         env:
           apikey: ${{ secrets.TE_API_KEY }}
         run: |
           pytest \
-            tests/integration/calendar/test_calendar_basic.py::TestCalendarBasicEndpoints::test_get_calendar_no_parameters \
+            tests/integration/calendar/test_calendar_basic.py::TestGetCalendarData::test_no_params \
             tests/integration/indicators/test_indicators_basic.py::TestIndicatorData::test_indicator_by_country_single \
             tests/integration/indicators/test_indicators_basic.py::TestHistoricalData::test_historical_country_indicator \
             tests/integration/markets/test_markets_basic.py::TestMarketsBySymbol::test_markets_by_symbol_single \
