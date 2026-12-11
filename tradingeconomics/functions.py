@@ -58,6 +58,66 @@ def setup_ssl_context():
     )
 
 
+# Largest response body accepted, after decompression. Real API responses are
+# a few MB at most; this guards against a small compressed response that
+# expands to gigabytes (a "decompression bomb"). Raise it if ever needed.
+MAX_RESPONSE_BYTES = 256 * 1024 * 1024
+
+
+def _too_large(limit):
+    size = f"{limit // (1024 * 1024)} MB" if limit >= 1024 * 1024 else f"{limit} bytes"
+    return WebRequestError(
+        f"Response larger than {size} after decompression; refusing to load "
+        f"it. If this is expected, raise "
+        f"tradingeconomics.functions.MAX_RESPONSE_BYTES."
+    )
+
+
+def decompressLimited(data, encoding, limit=None):
+    """
+    Decompress a gzip or deflate response body, stopping once the output
+    would exceed limit bytes (default MAX_RESPONSE_BYTES).
+
+    Raises WebRequestError if the decompressed body is larger than limit.
+    """
+    import zlib
+
+    if limit is None:
+        limit = MAX_RESPONSE_BYTES
+    # gzip: zlib with a gzip header; deflate: zlib-wrapped, as zlib.decompress
+    wbits = zlib.MAX_WBITS | 16 if encoding == "gzip" else zlib.MAX_WBITS
+
+    out = []
+    total = 0
+    pending = data
+    while pending:
+        d = zlib.decompressobj(wbits)
+        while True:
+            # Work in pieces of at most 1 MB, and never past the limit + 1
+            # byte, so memory stays close to the limit even for a bomb.
+            chunk = d.decompress(pending, min(1024 * 1024, limit - total + 1))
+            total += len(chunk)
+            if total > limit:
+                raise _too_large(limit)
+            out.append(chunk)
+            pending = d.unconsumed_tail
+            if d.eof:
+                break
+            # Input used up and no more output: done. If output came back,
+            # zlib may still hold more, so ask again (with b"" as input)
+            # rather than leaving it to an unlimited flush().
+            if not pending and not chunk:
+                break
+        tail = d.flush()
+        total += len(tail)
+        if total > limit:
+            raise _too_large(limit)
+        out.append(tail)
+        # A gzip body may hold several members back to back.
+        pending = d.unused_data if (encoding == "gzip" and d.eof) else b""
+    return b"".join(out)
+
+
 def credCheck(credentials):
     # pattern = re.compile("^:$")
     # if not(pattern.match(credentials)):
@@ -212,15 +272,14 @@ def dataRequest(api_request, output_type):
         # Execute HTTP request and parse JSON response
         with urlopen(request) as response:
             code = response.getcode()
-            raw_data = response.read()
-            # Handle gzip/deflate compressed responses
+            # Read at most one byte past the limit, so an endless body stops too.
+            raw_data = response.read(MAX_RESPONSE_BYTES + 1)
+            if len(raw_data) > MAX_RESPONSE_BYTES:
+                raise _too_large(MAX_RESPONSE_BYTES)
+            # Handle gzip/deflate compressed responses, with a size limit
             content_encoding = response.headers.get("Content-Encoding", "")
-            if content_encoding == "gzip":
-                import gzip
-                raw_data = gzip.decompress(raw_data)
-            elif content_encoding == "deflate":
-                import zlib
-                raw_data = zlib.decompress(raw_data)
+            if content_encoding in ("gzip", "deflate"):
+                raw_data = decompressLimited(raw_data, content_encoding)
             # Determine charset from Content-Type header
             content_type = response.headers.get("Content-Type", "")
             charset = "utf-8"
@@ -314,6 +373,10 @@ def dataRequest(api_request, output_type):
             f"Invalid JSON response from API. "
             f"The server may be experiencing issues. Details: {str(e)}"
         )
+
+    except WebRequestError:
+        # Already a clear message (e.g. response too large): pass it on as is.
+        raise
 
     except Exception as e:
         # Catch-all for unexpected errors
