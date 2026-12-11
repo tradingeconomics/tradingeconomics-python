@@ -7,6 +7,7 @@ from time import sleep
 import datetime as dt
 import threading
 from . import glob
+from . import functions as fn
 
 
 te_url = glob.STREAM_URL
@@ -50,6 +51,8 @@ def start_socket(on_message_client, *args):
         sleep(reconnect_timeout)
         start_socket(function_to_restart[0])
 
+    # The URL carries the API key: only ever send it encrypted (wss://).
+    fn.checkKeyDestination(te_url, "wss", "ws")
     ws = websocket.WebSocketApp(  # type: ignore
         build_url(), on_message=_on_message, on_error=on_error, on_close=_on_close
     )
