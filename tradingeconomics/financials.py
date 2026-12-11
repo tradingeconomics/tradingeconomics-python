@@ -150,7 +150,7 @@ def getFinancialsDataByCategory(category=None, output_type=None):
     }
 
     if category:
-        d["category"] = f"/{category}"
+        d["category"] = f"/{fn.stringOrList(category)}"
     else:
         return "No category supplied"
 

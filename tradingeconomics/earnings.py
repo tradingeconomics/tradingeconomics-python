@@ -82,24 +82,17 @@ def getEarnings(
     """
 
     linkAPI = "/earnings-revenues"
-    # Symbols must NOT be URL-encoded; TE API expects literal format like "msft:us"
+    # stringOrList keeps ":" and "," literal (the API expects "msft:us") and
+    # encodes everything else, so a symbol cannot change the URL path.
     if symbols:
-        if isinstance(symbols, list):
-            symbol_str = ",".join(symbols)
-        else:
-            symbol_str = symbols
-        linkAPI += "/symbol/" + symbol_str
+        linkAPI += "/symbol/" + fn.stringOrList(symbols)
 
     elif country and fn.stringOrList(country):
         linkAPI += "/country/" + fn.stringOrList(country)
 
     elif index:
-        # Index must NOT be URL-encoded (e.g., 'ndx:ind' must stay literal)
-        if isinstance(index, list):
-            index_str = ",".join(index)
-        else:
-            index_str = index
-        linkAPI += "/index/" + index_str
+        # 'ndx:ind' stays literal: stringOrList keeps ":" and ","
+        linkAPI += "/index/" + fn.stringOrList(index)
 
     elif sector and fn.stringOrList(sector):
         linkAPI += "/sector/" + fn.stringOrList(sector)

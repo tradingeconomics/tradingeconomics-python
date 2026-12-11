@@ -358,7 +358,7 @@ def getLatestUpdates(country=None, init_date=None, time=None, output_type=None):
     if init_date:
         try:
             fn.validate(init_date)
-            d["init_date"] = f"/{init_date}"
+            d["init_date"] = f"/{quote(str(init_date), safe=':')}"
         except ValueError:
             raise DateError(
                 "Incorrect initDate format, should be YYYY-MM-DD or MM-DD-YYYY."
@@ -469,6 +469,6 @@ def getIndicatorChanges(start_date=None, output_type=None):
 
     if start_date:
         fn.checkDates(linkAPI, start_date)
-        linkAPI += f"/{start_date}"
+        linkAPI += f"/{quote(str(start_date), safe=':')}"
 
     return fn.dataRequest(api_request=linkAPI, output_type=output_type)
