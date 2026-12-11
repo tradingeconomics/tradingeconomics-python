@@ -341,45 +341,6 @@ def dataRequest(api_request, output_type):
         raise WebRequestError(f"Unexpected response code: {code}")
 
 
-def makeRequestAndParse(api_request, output_type):
-    code = None
-    webResults = None
-    try:
-        with urlopen(api_request) as response:
-            code = response.getcode()
-            webResults = json.loads(response.read().decode("utf-8"))
-    except ValueError:
-        if code != 200:
-            print(urlopen(api_request).read().decode("utf-8"))
-        else:
-            raise WebRequestError("Something went wrong. Error code = " + str(code))
-    if code == 200:
-        try:
-
-            if len(webResults) > 0:  # type: ignore
-                # names = ['country', 'category', 'historicalDataSymbol', 'lastUpdate']
-                # names2 = ['Country', 'Category', 'HistoricalDataSymbol', 'LastUpdate']
-                maindf = pd.DataFrame.from_records(webResults)  # type: ignore  # columns=names2
-
-            else:
-                raise ParametersError("No data available for the provided parameters.")
-            if output_type == None or output_type == "dict":
-                output = maindf.to_dict("dict")
-            elif output_type == "df":
-                output = maindf
-            elif output_type == "raw":
-                output = webResults
-            else:
-                raise ParametersError(
-                    "output_type options : df(default) for data frame or raw for unparsed results."
-                )
-            return output
-        except ValueError:
-            pass
-    else:
-        return ""
-
-
 def checkDates(baseLink, initDate=None, endDate=None):
     # Determine separator: ? if no query string yet, & if there is one
     separator = "&" if "?" in baseLink else "?"
