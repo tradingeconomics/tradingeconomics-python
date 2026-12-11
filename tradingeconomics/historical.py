@@ -257,10 +257,14 @@ def getHistoricalRatings(
     else:
         linkAPI = linkAPI
     if (initDate is not None) and (endDate == None):
-        linkAPI = checkCountryHistoricalRatings(country) + "/" + initDate
+        linkAPI = checkCountryHistoricalRatings(country) + "/" + quote(str(initDate), safe=":")
     elif (initDate is not None) and (endDate is not None):
         linkAPI = (
-            checkCountryHistoricalRatings(country) + "/" + initDate + "/" + endDate
+            checkCountryHistoricalRatings(country)
+            + "/"
+            + quote(str(initDate), safe=":")
+            + "/"
+            + quote(str(endDate), safe=":")
         )
 
     return fn.dataRequest(api_request=linkAPI, output_type=output_type)
@@ -323,12 +327,12 @@ def getHistoricalByTicker(
 
     if ticker:
         d["ticker"] = f"/ticker/{fn.stringOrList(ticker)}"
-        d["start_date"] = f"/{start_date}"
+        d["start_date"] = f"/{quote(str(start_date), safe=':')}"
         if start_date is None and end_date:
             raise ParametersError("start_date is required if end_date is provided")
 
         if end_date:
-            d["end_date"] = f"/{end_date}"
+            d["end_date"] = f"/{quote(str(end_date), safe=':')}"
 
         api_url_request = "%s%s%s%s" % (
             d["url_base"],

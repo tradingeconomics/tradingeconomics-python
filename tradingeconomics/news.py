@@ -279,7 +279,7 @@ def getArticles(
             fn.validatePeriod(initDate, initDateFormat, endDate, endDateFormat)
         except ValueError:
             raise DateError("Invalid time period.")
-        linkAPI += "/from" + "/" + initDate + "/" + endDate
+        linkAPI += "/from/" + quote(str(initDate), safe=":") + "/" + quote(str(endDate), safe=":")
 
     elif (initDate != None) and endDate == None:
         try:
@@ -290,13 +290,13 @@ def getArticles(
             )
             if initDate > str(date.today()):
                 raise DateError("Initial date out of range.")
-        linkAPI += "/from" + initDate
+        linkAPI += "/from" + quote(str(initDate), safe=":")
 
     elif initDate == None and (endDate != None):
         initDate = (
             datetime.datetime.strptime(endDate, "%Y-%m-%d") - relativedelta(months=6)
         ).strftime("%Y-%m-%d")
-        linkAPI += "/from" + "/" + initDate + "/" + endDate
+        linkAPI += "/from/" + quote(str(initDate), safe=":") + "/" + quote(str(endDate), safe=":")
 
     linkAPI = checkArticleLimit(linkAPI, lim)
     linkAPI = checkIndex(linkAPI, start)
