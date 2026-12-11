@@ -16,7 +16,16 @@ reconnect_timeout = 60
 function_to_restart = ["", ""]
 
 
+# Set when the user presses Ctrl+C (or the program exits) while connected,
+# so run() stops instead of reconnecting.
+_stop_requested = threading.Event()
+
+
 def on_error(ws, error):
+    # websocket-client reports Ctrl+C here before it stops the connection.
+    if isinstance(error, (KeyboardInterrupt, SystemExit)):
+        _stop_requested.set()
+        return
     print(error)
 
 
@@ -32,6 +41,9 @@ def build_url():
 
 
 def start_socket(on_message_client, *args):
+    """Open one connection and block until it closes. run() reconnects."""
+    on_close_client = args[0] if args else function_to_restart[1]
+
     def _on_message(web_sock, message):
         """
         made so we do not have to reinitialize connection
@@ -39,16 +51,15 @@ def start_socket(on_message_client, *args):
         t = threading.Thread(target=on_message_client, args=(web_sock, message))
         t.start()
 
-    def _on_close(web_sock):
-        if function_to_restart[1]:
+    def _on_close(web_sock, *close_info):
+        # websocket-client 1.x passes (ws, close_status_code, close_msg);
+        # accept any form. Reconnecting is run()'s job, not this callback's.
+        if on_close_client:
             t = threading.Thread(
-                target=function_to_restart[1],  # type: ignore
+                target=on_close_client,  # type: ignore
                 args=(web_sock, json.dumps({"msg": "CLOSING"})),
             )
             t.start()
-        print("### closed ### reconnect in " + str(reconnect_timeout) + " seconds")
-        sleep(reconnect_timeout)
-        start_socket(function_to_restart[0])
 
     ws = websocket.WebSocketApp(  # type: ignore
         build_url(), on_message=_on_message, on_error=on_error, on_close=_on_close
@@ -61,12 +72,25 @@ def start_socket(on_message_client, *args):
 
 
 def run(on_message_client, *args):  ##passing on args ('on_close_client')
-
+    """
+    Stream until stopped with Ctrl+C. When the connection drops, wait
+    reconnect_timeout seconds and connect again (in a loop, not by recursion).
+    """
     websocket.enableTrace(False)  # type: ignore
     function_to_restart[0] = on_message_client
-
     if args:
         function_to_restart[1] = args[0]
-        start_socket(function_to_restart[0], function_to_restart[1])
-    else:
-        start_socket(function_to_restart[0])
+    _stop_requested.clear()
+
+    while True:
+        try:
+            start_socket(function_to_restart[0], function_to_restart[1])
+        except KeyboardInterrupt:
+            return
+        if _stop_requested.is_set():
+            return
+        print("### closed ### reconnect in " + str(reconnect_timeout) + " seconds")
+        try:
+            sleep(reconnect_timeout)
+        except KeyboardInterrupt:
+            return
