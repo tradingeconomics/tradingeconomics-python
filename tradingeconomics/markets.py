@@ -3,7 +3,6 @@ import urllib
 import pandas as pd
 import sys
 from datetime import datetime, date
-from . import glob
 import ssl
 from . import functions as fn
 from dateutil.relativedelta import relativedelta
@@ -343,7 +342,6 @@ def getMarketsIntradayByInterval(symbol, interval, initDate, endDate, output_typ
         "interval": f"?agr={fn.stringOrList(interval)}",
         "init_date": "",
         "end_date": "",
-        "key": f"&client={glob.apikey}",
         "output_type": "",
     }
     if initDate and endDate:
@@ -356,13 +354,12 @@ def getMarketsIntradayByInterval(symbol, interval, initDate, endDate, output_typ
         d["init_date"] = f"&d1={quote(initDate)}"
         d["end_date"] = f"&d2={quote(endDate)}"
 
-    api_url_request = "%s%s%s%s%s%s" % (
+    api_url_request = "%s%s%s%s%s" % (
         d["url_base"],
         d["symbol"],
         d["interval"],
         d["init_date"],
         d["end_date"],
-        d["key"],
     )
 
     return fn.dataRequest(api_url_request, output_type)

@@ -240,7 +240,7 @@ class TestUntrustedServerIsRefused(TLSServerTestCase):
         self.assert_nothing_received()
 
     def test_error_message_does_not_contain_key_in_url(self):
-        # getMarketsIntradayByInterval puts the key in the query string.
+        # getMarketsIntradayByInterval used to put the key in the query string.
         with self.assertRaises(fn.WebRequestError) as cm:
             te.getMarketsIntradayByInterval(
                 symbol="CL1:COM", interval="1m",
