@@ -34,9 +34,6 @@ section in this file.
 ### Added
 - `country` argument to `getMarketsData()`.
 
-## 4.5.10 - 2026-05-12
-- No release notes recorded.
-
 ## 4.5.9 - 2026-02-17
 ### Added
 - `getMarketsDiscontinued()`.
@@ -44,9 +41,6 @@ section in this file.
 ## 4.5.8 - 2026-01-29
 ### Fixed
 - Comtrade requests.
-
-## 4.5.7 - 2025-12-15
-- No release notes recorded.
 
 ## 4.5.5 - 2025-10-13
 ### Added
