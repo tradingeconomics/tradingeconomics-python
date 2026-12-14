@@ -105,6 +105,12 @@ The package always verifies the TLS certificate of the Trading Economics API, be
 
 https://docs.tradingeconomics.com
 
+#
+
+## Releasing
+
+When you release, add a section for the new version (the version in `setup.py`) to [CHANGELOG.md](CHANGELOG.md). The release workflow refuses to publish a version that has no section in that file.
+
 
 #
 
