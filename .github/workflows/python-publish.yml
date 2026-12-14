@@ -32,6 +32,14 @@ jobs:
           pip install -r tradingeconomics/requirements.txt
       - name: Test package
         run: python run_tests.py -v
+      - name: Check CHANGELOG.md has this version
+        run: |
+          version=$(sed -nE 's/^ *version="([^"]+)".*/\1/p' setup.py)
+          [ -n "$version" ] || { echo "::error::Could not read the version from setup.py."; exit 1; }
+          grep -qE "^## ${version//./\\.}( |$)" CHANGELOG.md || {
+            echo "::error::CHANGELOG.md has no section for version $version. Add '## $version - <date>' before releasing."
+            exit 1
+          }
       - name: Build package
         run: python setup.py sdist bdist_wheel
       - name: Publish package
